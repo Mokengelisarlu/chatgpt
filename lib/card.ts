@@ -1,0 +1,6 @@
+import {z} from 'zod';
+const url=z.string().max(500).refine(v=>!v||/^https?:\/\//i.test(v),'Use an HTTP(S) URL');
+export const cardSchema=z.object({slug:z.string().regex(/^[a-z0-9][a-z0-9-]{2,39}$/),name:z.string().trim().min(1).max(100),job:z.string().max(100),company:z.string().max(100),bio:z.string().max(500),email:z.union([z.literal(''),z.string().email().max(150)]),phone:z.string().regex(/^[+0-9 ()-]{0,30}$/),whatsapp:z.string().regex(/^[+0-9 ()-]{0,30}$/),website:url,linkedin:url,theme:z.enum(['midnight','ocean','sand']),published:z.boolean()});
+export type Card=z.infer<typeof cardSchema>;
+export const blank:Card={slug:'',name:'',job:'',company:'',bio:'',email:'',phone:'',whatsapp:'',website:'',linkedin:'',theme:'midnight',published:false};
+export function vcard(c:Card){const e=(s:string)=>s.replace(/\\/g,'\\\\').replace(/\r?\n|\r/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');return ['BEGIN:VCARD','VERSION:3.0','FN:'+e(c.name),'N:'+e(c.name)+';;;;','ORG:'+e(c.company),'TITLE:'+e(c.job),'TEL:'+e(c.phone),'EMAIL:'+e(c.email),'URL:'+e(c.website),'END:VCARD'].join('\r\n');}
